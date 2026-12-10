@@ -1,0 +1,61 @@
+# Filter sources for the merge pipeline.
+# Mirrors the built-in remote subscriptions of the "AdGuard Home For Android"
+# Magisk module (module version 20260829), plus the module's custom user_rules.
+#
+# kind: block   -> normal ad-blocking filter
+#       allow   -> whitelist filter (exceptions)
+#       rewrite -> hosts-style connectivity fixes (kept separately)
+#
+# To add a source: append an entry with a unique name and the raw rules URL.
+
+sources:
+  - name: GOODBYEADS
+    kind: block
+    url: https://raw.githubusercontent.com/8680/GOODBYEADS/master/data/rules/dns.txt
+  - name: URLHaus Malicious URL Blocklist
+    kind: block
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_11.txt
+  - name: "CHN: AdRules DNS List"
+    kind: block
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_29.txt
+  - name: "CHN: anti-AD"
+    kind: block
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_21.txt
+  - name: DD-AD
+    kind: block
+    url: https://raw.githubusercontent.com/afwfv/DD-AD/main/rule/DD-AD.txt
+  - name: SMADHosts
+    kind: block
+    url: https://raw.githubusercontent.com/2Gardon/SM-Ad-FuckU-hosts/master/SMAdHosts
+  - name: jiekouAD
+    kind: block
+    url: https://raw.githubusercontent.com/damengzhu/banad/main/jiekouAD.txt
+  - name: ADgk
+    kind: block
+    url: https://raw.githubusercontent.com/banbendalao/ADgk/master/ADgk.txt
+  - name: gandiaohs
+    kind: block
+    url: https://raw.githubusercontent.com/HAI010415/HAIADLJ/refs/heads/main/gandiaohs.txt
+  - name: AWAvenue-Ads-Rule
+    kind: block
+    url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/AWAvenue-Ads-Rule.txt
+  - name: "10007"
+    kind: block
+    url: https://raw.githubusercontent.com/lingeringsound/10007/main/reward
+  - name: 217heidai
+    kind: block
+    url: https://gcore.jsdelivr.net/gh/217heidai/adblockfilters@main/rules/adblockdns.txt
+  - name: 1Hosts Lite
+    kind: block
+    url: https://raw.githubusercontent.com/badmojr/1Hosts/master/Lite/adblock.txt
+  - name: AdGuard DNS filter (optimized)
+    kind: block
+    url: https://filters.adtidy.org/android/filters/15_optimized.txt
+  - name: GOODBYEADS allow
+    kind: allow
+    url: https://raw.githubusercontent.com/8680/GOODBYEADS/master/data/rules/allow.txt
+
+# Disabled in the module, kept for reference:
+#  - name: 10007-adb
+#    kind: block
+#    url: https://raw.githubusercontent.com/lingeringsound/10007/main/adb.txt

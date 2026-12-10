@@ -1,0 +1,66 @@
+name: Merge rules
+
+on:
+  schedule:
+    - cron: "30 20 * * *"   # daily 04:30 Asia/Shanghai (20:30 UTC)
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "sources.yaml"
+      - "user_rules.txt"
+      - "scripts/**"
+      - ".github/workflows/merge.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: merge-rules
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore source cache
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: filter-cache-${{ github.run_id }}
+          restore-keys: |
+            filter-cache-
+
+      - name: Fetch, dedupe and merge
+        run: python scripts/merge_remote.py --out-dir . --cache-dir cache
+
+      - name: Sanity check output
+        run: |
+          test -s rules.txt
+          lines=$(wc -l < rules.txt)
+          echo "rules.txt lines: $lines"
+          if [ "$lines" -lt 100000 ]; then
+            echo "::error::rules.txt suspiciously small ($lines lines); refusing to commit"
+            exit 1
+          fi
+          head -5 rules.txt
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rules.txt hosts_rewrites.txt stats.txt
+          if git diff --cached --quiet; then
+            echo "No rule changes."
+          else
+            total=$(grep -m1 'merged unique total' stats.txt | grep -oE '[0-9]+' | tail -1)
+            git commit -m "chore(rules): daily merge $(date -u +%F) — ${total} unique rules"
+            git push
+          fi

@@ -1,4 +1,4 @@
-! Generated: 2026-12-10T13:08:44Z
+! Generated: 2026-12-10T13:09:38Z
 ! Sources: 15
 ! Title: AdGuard merged ad-blocking rules (deduplicated)
 ! Total unique rules: 409981

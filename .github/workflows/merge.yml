@@ -67,8 +67,15 @@ jobs:
             if git push; then
               exit 0
             fi
-            echo "push rejected, rebasing onto latest main (attempt $i)"
-            git pull --rebase origin main
+            echo "push rejected (concurrent run); generated files always take our version"
+            git fetch origin main
+            # Generated artifacts are fully regenerated each run, so on conflict
+            # our fresh output wins; -X ours resolves without manual merging.
+            if ! git rebase -X ours origin/main; then
+              git rebase --abort
+              echo "::error::rebase failed"
+              exit 1
+            fi
           done
           echo "::error::push failed after 3 attempts"
           exit 1

@@ -49,7 +49,8 @@ def classify(line):
         if m:
             dom = m.group(1).lower()
             if "*" not in dom and not IP_RE.match(dom):
-                return {"kind": "exception", "canonical": "@@||%s^" % dom, "root": dom}
+                return {"kind": "exception", "canonical": "@@||%s^%s" % (dom, m.group(3) or ""),
+                        "root": dom, "mods": m.group(3) or ""}
         return {"kind": "exception_other", "canonical": s.lower()}
     # hosts-style: "IP host [host ...] [# comment]"
     m = re.match(r"^(\S+)\s+(.+?)(?:\s+#.*)?$", s)
@@ -69,7 +70,7 @@ def classify(line):
             if "*" not in dom and not IP_RE.match(dom):
                 mod = m.group(3) or ""
                 return {"kind": "adblock_domain", "canonical": "||%s^%s" % (dom, mod),
-                        "root": dom, "has_caret": m.group(2) == "^"}
+                        "root": dom, "has_caret": m.group(2) == "^", "mods": mod}
         return {"kind": "adblock_other", "canonical": s.lower()}
     if s.startswith("|") or "*" in s or "^" in s or "$" in s or "/" in s:
         return {"kind": "adblock_other", "canonical": s.lower()}
@@ -109,9 +110,17 @@ def collect(lines):
                         comment = "#" + m.group(1).strip()
                     rewrites[h] = (info["ip"], comment)
         elif k in ("adblock_domain", "bare_domain"):
-            domains.add(info["canonical"].split("$")[0])  # drop modifiers for DNS
+            # Keep the full modifier string. Dropping it would change behavior:
+            # $important outranks exceptions, $third-party/scoped rules must not
+            # widen into global blocks, and DNS-ignored modifiers must stay
+            # scoped (the merged file must behave like the module's own filters).
+            mods = info.get("mods") or ""
+            domains.add("||%s^%s" % (info["root"], mods))
         elif k == "exception":
-            exceptions.add("@@||%s^" % info["root"])
+            # Same for exceptions: keep $important and every scoping modifier;
+            # turning "@@||d^$generichide" into a global allow would over-allow.
+            mods = info.get("mods") or ""
+            exceptions.add("@@||%s^%s" % (info["root"], mods))
         elif k == "exception_other":
             if not re.search(r"#[@$%?]#|\$generichide|\$elemhide|\$content|\$csp|stealth=|\$app=", s):
                 wildcard.add(s)
@@ -173,8 +182,13 @@ def emit_merged(merged, user_rules, out):
     out.append("! ---- blocking domains (%d) ----" % len(domains))
     out.extend(sorted(domains))
     out.append("")
-    out.append("! ---- wildcard / URL rules (%d) ----" % len(wildcard))
-    out.extend(sorted(wildcard))
+    block_wild = sorted(r for r in wildcard if not r.startswith("@@"))
+    allow_wild = sorted(r for r in wildcard if r.startswith("@@"))
+    out.append("! ---- wildcard / URL blocking rules (%d) ----" % len(block_wild))
+    out.extend(block_wild)
+    out.append("")
+    out.append("! ---- wildcard / URL exception rules (%d) ----" % len(allow_wild))
+    out.extend(allow_wild)
     out.append("")
     out.append("! ---- regex rules (%d) ----" % len(regexes))
     out.extend(sorted(regexes))
@@ -192,11 +206,14 @@ def stats_text(merged, user_rules_count, total):
     lines.append("merged unique total (incl. user_rules %d): %d" % (user_rules_count, total))
     lines.append("  blocking domains: %d" % len(merged["domains"]))
     lines.append("  domain exceptions: %d" % len(merged["exceptions"]))
-    lines.append("  wildcard/url rules: %d" % len(merged["wildcard"]))
+    lines.append("  wildcard/url rules: %d (block %d / exception %d)" % (
+        len(merged["wildcard"]),
+        sum(1 for r in merged["wildcard"] if not r.startswith("@@")),
+        sum(1 for r in merged["wildcard"] if r.startswith("@@"))))
     lines.append("  regex rules: %d" % len(merged["regexes"]))
     lines.append("  hosts rewrites: %d" % len(merged["rewrites"]))
-    block_set = {d[2:-1] for d in merged["domains"]}
-    exc_set = {e[4:-1] for e in merged["exceptions"]}
+    block_set = {d[2:].split("^")[0] for d in merged["domains"]}
+    exc_set = {e[4:].split("^")[0] for e in merged["exceptions"]}
     conflicts = block_set & exc_set
     lines.append("  block/exception conflicts: %d (exception wins, both kept)" % len(conflicts))
     lines.append("per-source (name | block | exception | wildcard | regex | rewrite):")

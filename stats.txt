@@ -1,8 +1,8 @@
-raw rule instances: 1046618
-merged unique total (incl. user_rules 1273): 409540
-  blocking domains: 390091
-  domain exceptions: 4371
-  wildcard/url rules: 13431
+raw rule instances: 1046865
+merged unique total (incl. user_rules 1273): 409981
+  blocking domains: 390286
+  domain exceptions: 4617
+  wildcard/url rules: 13431 (block 3573 / exception 9858)
   regex rules: 333
   hosts rewrites: 41
   block/exception conflicts: 438 (exception wins, both kept)
@@ -13,12 +13,12 @@ per-source (name | block | exception | wildcard | regex | rewrite):
   CHN: anti-AD | 101813 | 47 | 59 | 0 | 0
   DD-AD | 464 | 159 | 50 | 0 | 0
   SMADHosts | 4948 | 0 | 0 | 0 | 39
-  jiekouAD | 4532 | 11 | 410 | 87 | 0
-  ADgk | 3295 | 43 | 2306 | 198 | 0
+  jiekouAD | 4533 | 12 | 410 | 87 | 0
+  ADgk | 3319 | 43 | 2306 | 198 | 0
   gandiaohs | 874 | 57 | 19 | 0 | 0
   AWAvenue-Ads-Rule | 977 | 0 | 4 | 0 | 0
   10007 | 17181 | 0 | 0 | 0 | 13
   217heidai | 241657 | 197 | 53 | 0 | 0
   1Hosts Lite | 102259 | 0 | 0 | 0 | 0
-  AdGuard DNS filter (optimized) | 202029 | 11 | 744 | 21 | 0
-  GOODBYEADS allow | 0 | 3948 | 9506 | 0 | 0
+  AdGuard DNS filter (optimized) | 202030 | 11 | 744 | 21 | 0
+  GOODBYEADS allow | 0 | 4168 | 9506 | 0 | 0

@@ -1,6 +1,6 @@
-raw rule instances: 1053062
-merged unique total (incl. user_rules 1273): 414594
-  blocking domains: 394898
+raw rule instances: 1053695
+merged unique total (incl. user_rules 1273): 414907
+  blocking domains: 395211
   domain exceptions: 4617
   wildcard/url rules: 13432 (block 3574 / exception 9858)
   regex rules: 333
@@ -8,8 +8,8 @@ merged unique total (incl. user_rules 1273): 414594
   block/exception conflicts: 438 (exception wins, both kept)
 per-source (name | block | exception | wildcard | regex | rewrite):
   GOODBYEADS | 121644 | 0 | 361 | 0 | 0
-  URLHaus Malicious URL Blocklist | 2516 | 0 | 0 | 0 | 0
-  CHN: AdRules DNS List | 227106 | 0 | 413 | 27 | 0
+  URLHaus Malicious URL Blocklist | 2547 | 0 | 0 | 0 | 0
+  CHN: AdRules DNS List | 227415 | 0 | 413 | 27 | 0
   CHN: anti-AD | 101281 | 47 | 59 | 0 | 0
   DD-AD | 464 | 159 | 50 | 0 | 0
   SMADHosts | 4948 | 0 | 0 | 0 | 39
@@ -20,5 +20,5 @@ per-source (name | block | exception | wildcard | regex | rewrite):
   10007 | 17181 | 0 | 0 | 0 | 13
   217heidai | 241657 | 197 | 53 | 0 | 0
   1Hosts Lite | 102259 | 0 | 0 | 0 | 0
-  AdGuard DNS filter (optimized) | 205298 | 11 | 745 | 21 | 0
+  AdGuard DNS filter (optimized) | 205591 | 11 | 745 | 21 | 0
   GOODBYEADS allow | 0 | 4168 | 9506 | 0 | 0
